@@ -1,0 +1,364 @@
+-- [[ ⚡ DM System & ITACHI~YUTA HUB MERGED ⚡ ]] --
+
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local LocalPlayer = game:GetService("Players").LocalPlayer
+
+---------------------------------------------------------
+-- 1. واجهة DM System العائمة (أداء + عداد FPS)
+---------------------------------------------------------
+
+local function ShowNotification(text)
+    StarterGui:SetCore("SendNotification", {
+        Title = "⚡ DM System",
+        Text = text,
+        Duration = 3,
+        Icon = "rbxassetid://6031257454"
+    })
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MostafaDark_Optimizer"
+ScreenGui.Parent = CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- اللوجو العائم (DM)
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Parent = ScreenGui
+ToggleButton.Position = UDim2.new(0.1, 0, 0.2, 0)
+ToggleButton.Size = UDim2.new(0, 65, 0, 65)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ToggleButton.Text = "DM"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 0, 0)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 22
+local stroke = Instance.new("UIStroke", ToggleButton)
+stroke.Color = Color3.fromRGB(255, 0, 0)
+stroke.Thickness = 3
+Instance.new("UICorner", ToggleButton).CornerRadius = UDim.new(1, 0)
+
+-- الإطار الرئيسي لـ DM
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Visible = false
+MainFrame.Size = UDim2.new(0, 250, 0, 150)
+MainFrame.Position = UDim2.new(0.5, -125, 0.5, -75)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
+local mainStroke = Instance.new("UIStroke", MainFrame)
+mainStroke.Color = Color3.fromRGB(255, 0, 0)
+mainStroke.Thickness = 2
+
+ToggleButton.MouseButton1Click:Connect(function() MainFrame.Visible = not MainFrame.Visible end)
+
+-- عداد FPS
+local FpsLabel = Instance.new("TextLabel", MainFrame)
+FpsLabel.Size = UDim2.new(1, 0, 0, 30)
+FpsLabel.BackgroundTransparency = 1
+FpsLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+FpsLabel.Text = "FPS: 0"
+
+RunService.RenderStepped:Connect(function(dt)
+    FpsLabel.Text = "⚡ FPS: " .. math.floor(1/dt)
+end)
+
+-- زر تقليل الضغط
+local ActionButton = Instance.new("TextButton", MainFrame)
+ActionButton.Position = UDim2.new(0.1, 0, 0.5, 0)
+ActionButton.Size = UDim2.new(0.8, 0, 0, 40)
+ActionButton.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+ActionButton.Text = "تفعيل تقليل الضغط"
+ActionButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+Instance.new("UICorner", ActionButton).CornerRadius = UDim.new(0, 5)
+
+ActionButton.MouseButton1Click:Connect(function()
+    UserSettings():GetService("UserGameSettings").SavedQualityLevel = Enum.SavedQualitySetting.Automatic
+    settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+    
+    game:GetService("Lighting").GlobalShadows = false
+    game:GetService("Lighting").OutdoorAmbient = Color3.fromRGB(100, 100, 100)
+    
+    ShowNotification("تم تقليل ضغط النظام بنجاح! الجوال الآن في وضع الأداء العالي.")
+    
+    ActionButton.Text = "✔ تم التفعيل"
+    ActionButton.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+end)
+
+-- سكربت خارجي مضاد للطرود لـ DM System
+task.spawn(function()
+    pcall(function()
+        loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-AntiAFK-v-AntiKick-V3-v-Kick-Attempt-Logger-27977"))()
+    end)
+end)
+
+---------------------------------------------------------
+-- 2. واجهة ITACHI~YUTA HUB (مكتبة Rayfield)
+---------------------------------------------------------
+
+local Rayfield
+local success, err = pcall(function()
+    Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end)
+
+if not success or not Rayfield then
+    Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Libraries/Rayfield/main/source.lua'))()
+end
+
+local StartTime = tick()
+
+local Window = Rayfield:CreateWindow({
+   Name = "ايتاشي~يوتا HUB",
+   LoadingTitle = "جاري تحميل السكربت الشامل...",
+   LoadingSubtitle = "بواسطة ايتاشي~يوتا",
+   ConfigurationSaving = { Enabled = false },
+   KeySystem = false
+})
+
+Rayfield:Notify({
+    Title = "ايتاشي~يوتا HUB",
+    Content = "تم تحميل السكربت بنجاح! يعمل بأعلى كفاءة.",
+    Duration = 5,
+    Image = 4483362458,
+})
+
+local AFKTab = Window:CreateTab("نظام AFK الشامل", 4483362458)
+local ProtectionTab = Window:CreateTab("حماية Anti-Kick", 4483362458)
+local ToolsTab = Window:CreateTab("أدوات السيرفر", 4483362458)
+
+local TimerParagraph = AFKTab:CreateParagraph({
+    Title = "⏱️ وقت التواجد في اللعبة",
+    Content = "00:00:00"
+})
+
+local AntiAfkEnabled = false
+local AutoClickerEnabled = false
+local AntiKickEnabled = true
+local VirtualUser = game:GetService("VirtualUser")
+
+LocalPlayer.Idled:Connect(function()
+    if AntiAfkEnabled then
+        VirtualUser:CaptureController()
+        VirtualUser:ClickButton2(Vector2.new(0, 0))
+    end
+end)
+
+AFKTab:CreateToggle({
+   Name = "تفعيل Anti-AFK القوي",
+   CurrentValue = false,
+   Flag = "AntiAfkToggle",
+   Callback = function(Value)
+       AntiAfkEnabled = Value
+   end,
+})
+
+AFKTab:CreateToggle({
+   Name = "تفعيل Auto-Clicker خفي (كل 5 ثواني)",
+   CurrentValue = false,
+   Callback = function(Value)
+       AutoClickerEnabled = Value
+   end,
+})
+
+task.spawn(function()
+    while task.wait(5) do
+        if AutoClickerEnabled then
+            pcall(function()
+                VirtualUser:Button1Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                task.wait(0.1)
+                VirtualUser:Button1Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+            end)
+        end
+    end
+end)
+
+AFKTab:CreateToggle({
+   Name = "كتم أصوات اللعبة (Mute Audio)",
+   CurrentValue = false,
+   Callback = function(Value)
+       pcall(function()
+           UserSettings():GetService("UserGameSettings").MasterVolume = Value and 0 or 1
+       end)
+   end,
+})
+
+local BlackScreenGui = nil
+local BlackScreenText = nil
+
+AFKTab:CreateToggle({
+   Name = "وضع توفير الطاقة المتقدم (شاشة سوداء مع عداد)",
+   CurrentValue = false,
+   Callback = function(Value)
+       if Value then
+           if BlackScreenGui then BlackScreenGui:Destroy() end
+           
+           BlackScreenGui = Instance.new("ScreenGui")
+           BlackScreenGui.Name = "ItachiYuta_AFKScreen"
+           
+           if gethui then
+               BlackScreenGui.Parent = gethui()
+           elseif syn and syn.protect_gui then
+               syn.protect_gui(BlackScreenGui)
+               BlackScreenGui.Parent = game.CoreGui
+           else
+               BlackScreenGui.Parent = game.CoreGui
+           end
+           
+           local Frame = Instance.new("Frame", BlackScreenGui)
+           Frame.Size = UDim2.new(1, 0, 1, 0)
+           Frame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+           Frame.BorderSizePixel = 0
+           
+           BlackScreenText = Instance.new("TextLabel", Frame)
+           BlackScreenText.Size = UDim2.new(1, 0, 1, 0)
+           BlackScreenText.BackgroundTransparency = 1
+           BlackScreenText.Text = "ايتاشي~يوتا - وضع الـ AFK مفعل\nالوقت: 00:00:00"
+           BlackScreenText.TextColor3 = Color3.fromRGB(0, 255, 150)
+           BlackScreenText.TextSize = 24
+           BlackScreenText.Font = Enum.Font.SourceSansBold
+       else
+           if BlackScreenGui then
+               BlackScreenGui:Destroy()
+               BlackScreenGui = nil
+               BlackScreenText = nil
+           end
+       end
+   end,
+})
+
+-- قسم Anti-Kick
+ProtectionTab:CreateSection("إعدادات Anti-Kick")
+
+ProtectionTab:CreateToggle({
+   Name = "تفعيل نظام Anti-Kick القوي",
+   CurrentValue = true,
+   Callback = function(Value)
+       AntiKickEnabled = Value
+   end,
+})
+
+ProtectionTab:CreateParagraph({
+    Title = "🛡️ حالة الحماية",
+    Content = "نظام الـ Anti-Kick يعمل حالياً بملكية ايتاشي~يوتا ويمنع السكربتات المحلية وأنظمة الحماية من طردك."
+})
+
+local OldNamecall
+local OldKick
+
+if hookfunction then
+    OldKick = hookfunction(LocalPlayer.Kick, function(self, ...)
+        if AntiKickEnabled and self == LocalPlayer then
+            Rayfield:Notify({
+                Title = "ايتاشي~يوتا",
+                Content = "🛡️ تم منع محاولة كيك (Kick Direct)!",
+                Duration = 5,
+                Image = 4483362458,
+            })
+            return nil
+        end
+        return OldKick(self, ...)
+    end)
+end
+
+if hookmetamethod then
+    OldNamecall = hookmetamethod(game, "__namecall", function(self, ...)
+        local Method = getnamecallmethod()
+        if AntiKickEnabled and self == LocalPlayer and string.lower(Method) == "kick" then
+            Rayfield:Notify({
+                Title = "ايتاشي~يوتا",
+                Content = "🛡️ تم اعتراض وتخطي حماية Kick خفية!",
+                Duration = 5,
+                Image = 4483362458,
+            })
+            return nil
+        end
+        return OldNamecall(self, ...)
+    end)
+end
+
+game:GetService("GuiService").ErrorMessageChanged:Connect(function()
+    if AntiKickEnabled then
+        task.wait(2)
+        game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+    end
+end)
+
+-- أدوات السيرفر
+ToolsTab:CreateSection("تنظيف وتخفيف الذاكرة")
+
+ToolsTab:CreateButton({
+   Name = "تخفيف الجرافيكس وتنظيف الذاكرة",
+   Callback = function()
+       collectgarbage("collect")
+       for _, v in pairs(game:GetDescendants()) do
+           pcall(function()
+               if v:IsA("BasePart") then
+                   v.Material = Enum.Material.SmoothPlastic
+               elseif v:IsA("Texture") or v:IsA("Decal") then
+                   v:Destroy()
+               end
+           end)
+       end
+       Rayfield:Notify({
+           Title = "ايتاشي~يوتا",
+           Content = "🧹 تم تنظيف الذاكرة وتخفيف الجرافيكس بنجاح!",
+           Duration = 3,
+       })
+   end,
+})
+
+ToolsTab:CreateSection("التحكم بالسيرفرات")
+
+ToolsTab:CreateButton({
+   Name = "إعادة الاتصال بالسيرفر (Rejoin)",
+   Callback = function()
+       game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
+   end,
+})
+
+ToolsTab:CreateButton({
+   Name = "انتقال لسيرفر آخر (Server Hop)",
+   Callback = function()
+       local TPS = game:GetService("TeleportService")
+       local Api = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100"
+       local Http = game:GetService("HttpService")
+       
+       pcall(function()
+           local Servers = Http:JSONDecode(game:HttpGet(Api))
+           for _, s in pairs(Servers.data) do
+               if s.playing ~= s.maxPlayers and s.id ~= game.JobId then
+                   TPS:TeleportToPlaceInstance(game.PlaceId, s.id, LocalPlayer)
+                   break
+               end
+           end
+       end)
+   end,
+})
+
+task.spawn(function()
+    while task.wait(300) do
+        collectgarbage("collect")
+    end
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        local Elapsed = math.floor(tick() - StartTime)
+        local Hours = math.floor(Elapsed / 3600)
+        local Minutes = math.floor((Elapsed % 3600) / 60)
+        local Seconds = Elapsed % 60
+        
+        local TimeFormatted = string.format("%02d:%02d:%02d", Hours, Minutes, Seconds)
+        
+        pcall(function()
+            TimerParagraph:Set({
+                Title = "⏱️ وقت التواجد في اللعبة",
+                Content = TimeFormatted
+            })
+            
+            if BlackScreenText then
+                BlackScreenText.Text = "ايتاشي~يوتا - وضع الـ AFK مفعل\nمدة التواجد: " .. TimeFormatted
+            end
+        end)
+    end
+end)
